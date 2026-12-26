@@ -58,14 +58,14 @@ class Desk:
         self.rows[self.ids[self.slots[slot]]] = self.base + patch.get("voice_row.shift", torch.zeros(1)).to(self.base)
         self.mood[slot] = patch.get("layer_15.bias", torch.zeros(1)).to(self.mood)
 
-    def say(self, jobs, seed=0, max_new_tokens=300):
+    def say(self, jobs, seed=0, max_new_tokens=300, language="English"):
         """jobs = [(voice, text), ...] in one batch. Returns (list of audio arrays, sample rate)."""
         if len(jobs) > len(self.slots):
             raise ValueError(f"at most {len(self.slots)} agents in one batch")
         for slot, (voice, _) in enumerate(jobs):
             self.seat(slot, voice)
         torch.manual_seed(seed)
-        return self.model.generate_custom_voice(text=[t for _, t in jobs], language="English",
+        return self.model.generate_custom_voice(text=[t for _, t in jobs], language=language,
                                                 speaker=self.slots[:len(jobs)], max_new_tokens=max_new_tokens)
 
 
@@ -74,6 +74,7 @@ if __name__ == "__main__":
     a.add_argument("jobs", nargs="+", metavar='voice="text"')
     a.add_argument("--model", default=MODEL)
     a.add_argument("--out", type=Path, default=Path("out"))
+    a.add_argument("--language", default="English", help="Auto for text in another language, such as Hindi")
     a.add_argument("--seed", type=int, default=0)
     args = a.parse_args()
     jobs = [tuple(j.split("=", 1)) for j in args.jobs]
@@ -81,7 +82,7 @@ if __name__ == "__main__":
         a.error('write each job as voice="text"')
     desk = Desk(load_model(args.model))
     t = time.time()
-    wavs, sr = desk.say(jobs, args.seed)
+    wavs, sr = desk.say(jobs, args.seed, language=args.language)
     args.out.mkdir(parents=True, exist_ok=True)
     for i, ((voice, _), x) in enumerate(zip(jobs, wavs)):
         path = args.out / f"{i}_{Path(voice).stem}.wav"

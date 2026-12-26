@@ -20,11 +20,29 @@
 
 Same 40 sentences, first try only. Anger wins too: **28 with the edit, 20 with the prompt.**
 
+## It learned from English. Now it sounds native in Hindi.
+
+Hindi is not on the model's language list. The Indian patch was trained on **English speech only**, from two Hindi speakers. Then I gave it Hindi text:
+
+**Hear it:** [original model](https://cdn.jsdelivr.net/gh/Sudarsh3301/voice-patches@main/demo/hindi_original.wav) · [with the 4 KB patch](https://cdn.jsdelivr.net/gh/Sudarsh3301/voice-patches@main/demo/hindi_indian.wav)
+
+I rated 12 clips blind. The patch sounded like native Hindi in **4 of 4** clips. The original model did in **1 of 4**.
+
+## 17× more speech from the same GPU
+
+| On a 6 GB RTX 3050 | Time to make 1 second of speech | |
+|---|---|---|
+| Original library, 1 voice | 5.0 s | |
+| This repo, 1 voice | 0.7 s | **7× faster** |
+| **This repo, 4 voices at once** | **0.3 s** | **17× faster** |
+
+The GPU was only 36% busy, because it waited for Python. [`fast.py`](fast.py) records the whole step once, and the GPU replays it alone. Every 67 ms, four voices each get 80 ms of new sound: faster than real time.
+
 ## What this means for a voice agent
 
 - **Every customer, region and brand gets its own voice.** Each one is a 4 KB file, and one gigabyte holds over 200,000 of them.
 - **One loaded model serves them all.** Four different specialists talk at the same time. To change a voice takes 0.5 ms.
-- **It runs on small hardware.** Four agents talk faster than real time on a 6 GB gaming GPU. Together they get **17× more speech** from it than the original library gives one caller. [`fast.py`](fast.py) stops the GPU from waiting for Python, and all four share every step.
+- **It runs on small hardware.** Four agents talk faster than real time on a gaming GPU, not on a server.
 
 ## The library
 
@@ -46,6 +64,7 @@ A sentence passes with at most 1 wrong word. An accent model heard the Indian ma
 pip install -r requirements.txt
 python speak.py whisper="I can keep a secret." angry="Where is my order?" \
   indian="I can see your order now." spanish="How can I help you today?"
+python speak.py --language Auto indian="आपका रिफंड मंज़ूर हो गया है।"
 ```
 
 ## Make your own specialist
