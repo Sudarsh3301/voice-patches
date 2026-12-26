@@ -1,8 +1,8 @@
 <p align="center">
-  <a href="demo/specialists.mp4"><img src="assets/hero.svg" width="100%" alt="Carving specialists out of one millionth of a voice model. The sound waves show the same support line from the original model and from six edited versions: whisper, angry, sarcastic, an Indian man, an Arabic man and a Spanish woman."></a>
+  <a href="https://cdn.jsdelivr.net/gh/Sudarsh3301/voice-patches@main/demo/specialists.mp4"><img src="assets/hero.svg" width="100%" alt="Carving specialists out of one millionth of a voice model. The sound waves show the same support line from the original model and from six edited versions: whisper, angry, sarcastic, an Indian man, an Arabic man and a Spanish woman."></a>
 </p>
 
-**Hear it:** [▶ all seven, 30 seconds](demo/specialists.mp4) · [original](demo/plain.wav) · [whisper](demo/whisper.wav) · [angry](demo/angry.wav) · [sarcastic](demo/sarcastic.wav) · [Indian man](demo/indian.wav) · [Arabic man](demo/arabic.wav) · [Spanish woman](demo/spanish.wav)
+**Hear it:** [▶ all seven, 30 seconds](https://cdn.jsdelivr.net/gh/Sudarsh3301/voice-patches@main/demo/specialists.mp4) · [original](https://cdn.jsdelivr.net/gh/Sudarsh3301/voice-patches@main/demo/plain.wav) · [whisper](https://cdn.jsdelivr.net/gh/Sudarsh3301/voice-patches@main/demo/whisper.wav) · [angry](https://cdn.jsdelivr.net/gh/Sudarsh3301/voice-patches@main/demo/angry.wav) · [sarcastic](https://cdn.jsdelivr.net/gh/Sudarsh3301/voice-patches@main/demo/sarcastic.wav) · [Indian man](https://cdn.jsdelivr.net/gh/Sudarsh3301/voice-patches@main/demo/indian.wav) · [Arabic man](https://cdn.jsdelivr.net/gh/Sudarsh3301/voice-patches@main/demo/arabic.wav) · [Spanish woman](https://cdn.jsdelivr.net/gh/Sudarsh3301/voice-patches@main/demo/spanish.wav)
 
 **One voice model. A library of specialists.** I do not ask the model to act like someone. I write the character into its weights: 2,048 numbers in a model of 1.7 billion. This is **weight-space programming**.
 
