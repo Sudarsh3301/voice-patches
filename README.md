@@ -1,0 +1,76 @@
+<p align="center">
+  <a href="demo/specialists.mp4"><img src="assets/hero.svg" width="100%" alt="Carving specialists out of one millionth of a voice model. The sound waves show the same support line from the original model and from six edited versions: whisper, angry, sarcastic, an Indian man, an Arabic man and a Spanish woman."></a>
+</p>
+
+**Hear it:** [▶ all seven, 30 seconds](demo/specialists.mp4) · [original](demo/plain.wav) · [whisper](demo/whisper.wav) · [angry](demo/angry.wav) · [sarcastic](demo/sarcastic.wav) · [Indian man](demo/indian.wav) · [Arabic man](demo/arabic.wav) · [Spanish woman](demo/spanish.wav)
+
+**One voice model. A library of specialists.** I do not ask the model to act like someone. I write the character into its weights: 2,048 numbers in a model of 1.7 billion. This is **weight-space programming**.
+
+**I'm Sudarsh. I turn foundation models into specialists. Tell me the voice your agent needs: [let's talk](https://www.linkedin.com/in/sudarsh-chaturvedi/).**
+
+## A behaviour has an address. I write to it.
+
+<img src="assets/where_to_write.svg" width="100%" alt="The voice model as a row of 28 layers. The voice ID at the start sets who speaks. Layer 15 in the middle sets how they speak. All other layers stay the same.">
+
+**A new mood needs no training.** I read it out of the model itself. **A new person needs 3 minutes of training** on under 20 minutes of speech.
+
+## The model can whisper. A prompt rarely gets it out.
+
+<img src="assets/weights_beat_prompt.svg" width="100%" alt="Two grids of 40 squares, one square for each sentence. With a prompt, 4 of 40 sentences are whispered with the right words. Written into the weights, 27 of 40.">
+
+Same 40 sentences, first try only. Anger wins too: **28 with the edit, 20 with the prompt.**
+
+## What this means for a voice agent
+
+- **Every customer, region and brand gets its own voice.** Each one is a 4 KB file, and one gigabyte holds over 200,000 of them.
+- **One loaded model serves them all.** Four different specialists talk at the same time. To change a voice takes 0.5 ms.
+- **It runs on small hardware.** Four agents talk faster than real time on a 6 GB gaming GPU. Together they get **17× more speech** from it than the original library gives one caller. [`fast.py`](fast.py) stops the GPU from waiting for Python, and all four share every step.
+
+## The library
+
+| Specialist | File | Sentences said right |
+|---|---|---|
+| Whisper | [`whisper`](patches/whisper.safetensors) | 39 of 40 |
+| Angry | [`angry`](patches/angry.safetensors) | 37 of 40 |
+| Sarcastic | [`sarcastic`](patches/sarcastic.safetensors) | 38 of 40 |
+| Indian man | [`indian`](patches/indian.safetensors) | 38 of 40 |
+| Arabic man | [`arabic`](patches/arabic.safetensors) | 36 of 40 |
+| Spanish woman | [`spanish`](patches/spanish.safetensors) | 35 of 40 |
+| *The original model* | | *38 of 40* |
+
+A sentence passes with at most 1 wrong word. An accent model heard the Indian man as Indian in **29 of 40** clips, and the original voice in **0 of 40**.
+
+## Run four specialists at once
+
+```bash
+pip install -r requirements.txt
+python speak.py whisper="I can keep a secret." angry="Where is my order?" \
+  indian="I can see your order now." spanish="How can I help you today?"
+```
+
+## Make your own specialist
+
+Put clips in a folder with a `metadata.csv`, one `file.wav|The exact words` line for each clip. I used 320 short clips for each person.
+
+```bash
+python train.py my_voice recordings/
+python speak.py my_voice="This is my new agent."
+```
+
+Use only recordings that you have permission for.
+
+## The story
+
+I started with one question: can I open a voice model and write a character into it by hand? Whisper and anger worked. Accents fell apart: 0 of 8 sentences were clear. So I kept the edit at 2,048 numbers, and let the model learn them. **Accents went from 0 of 8 clear sentences to 8 of 8.**
+
+The first half is here: [A voice built by hand](https://gedanken.tech/blog/voice-built-by-hand/).
+
+**Next:** a complete agent personality in one file, and streaming.
+
+Proof of concept · [How I tested](results/README.md)
+
+## License
+
+Code and the three moods: Apache 2.0. The three people and their clips are made from [L2-ARCTIC](https://psi.engr.tamu.edu/l2-arctic-corpus/) recordings and are [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), for demos only. Each one blends two speakers and is not a copy of either. Train on your own recordings for your product.
+
+L2-ARCTIC: G. Zhao, S. Sonsaat, A. Silpachai, I. Lucic, E. Chukharev-Hudilainen, J. Levis, R. Gutierrez-Osuna, "L2-ARCTIC: A Non-native English Speech Corpus", Interspeech 2018.

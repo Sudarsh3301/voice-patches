@@ -1,0 +1,6 @@
+_check/
+check.zip
+out/
+recordings/
+__pycache__/
+*.log
