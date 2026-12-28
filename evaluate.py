@@ -2,11 +2,13 @@
 
     python evaluate.py plain indian arabic spanish
 
-A sentence passes with at most 1 wrong word, heard by whisper-base.en. Writes results/words.json.
+A sentence passes with at most 1 wrong word, heard by whisper-base.en. Writes out/words.json.
+The published run is results/words.json.
 """
 import argparse
 import json
 import re
+from pathlib import Path
 
 import librosa
 import torch
@@ -36,6 +38,7 @@ if __name__ == "__main__":
     a.add_argument("--limit", type=int, default=40)
     a.add_argument("--model", default=MODEL)
     a.add_argument("--ear", default="openai/whisper-base.en")
+    a.add_argument("--out", type=Path, default=Path("out/words.json"))
     args = a.parse_args()
     lines = (HERE / "results" / "sentences.txt").read_text(encoding="utf-8").splitlines()
     desk, clips, n = Desk(load_model(args.model)), [], len(args.voices)
@@ -47,7 +50,8 @@ if __name__ == "__main__":
     torch.cuda.empty_cache()
     ear = pipeline("automatic-speech-recognition", args.ear, device=0, dtype=torch.float16)
     out = [{"voice": v, "line": l, "heard": (h := ear(x)["text"].strip()), "wrong": wrong(words(l), words(h))} for v, l, x in clips]
-    (HERE / "results" / "words.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(out, indent=1), encoding="utf-8")
     for v in dict.fromkeys(args.voices):
         c = [r["wrong"] <= 1 for r in out if r["voice"] == v]
         print(f"{v:10} {sum(c)} of {len(c)} sentences with at most 1 wrong word")

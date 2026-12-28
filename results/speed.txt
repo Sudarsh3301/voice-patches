@@ -1,0 +1,8 @@
+python benchmark.py, RTX 3050 Laptop 6 GB, torch 2.11.0+cu128, 28 December 2026
+
+change one voice, file to GPU: 1.05 ms
+original library, 1 callers: 5.69 s of work for 1 s of speech, each caller at 0.2 x live speed
+original library, 4 callers: 2.09 s of work for 1 s of speech, each caller at 0.2 x live speed
+this repo, 1 callers: 0.67 s of work for 1 s of speech, 8.4 times faster than the original with 1, each caller at 1.5 x live speed
+this repo, 4 callers: 0.31 s of work for 1 s of speech, 6.7 times faster than the original with 4, each caller at 1.2 x live speed
+GPU memory 5.2 GB

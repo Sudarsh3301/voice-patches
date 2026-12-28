@@ -6,59 +6,64 @@
 
 **One voice model. A library of specialists.** I do not ask the model to act like someone. I write the character into its weights: 2,048 numbers in a model of 1.7 billion. This is **weight-space programming**.
 
+In known terms: a mood is activation steering, stored as a bias in one layer. A person is a tuned speaker embedding. Both are 2,048 numbers at one address in the weights.
+
 **I'm Sudarsh. I turn foundation models into specialists. Tell me the voice your agent needs: [let's talk](https://www.linkedin.com/in/sudarsh-chaturvedi/).**
 
 ## A behaviour has an address. I write to it.
 
 <img src="assets/where_to_write.svg" width="100%" alt="The voice model as a row of 28 layers. The voice ID at the start sets who speaks. Layer 15 in the middle sets how they speak. All other layers stay the same.">
 
-**A new mood needs no training.** I read it out of the model itself. **A new person needs 3 minutes of training** on under 20 minutes of speech.
+**A new mood needs no training.** [`make_mood.py`](make_mood.py) reads it out of the model itself: the average with a prompt, minus the average without. **A new person needs 3 minutes of training** on under 20 minutes of speech.
 
 ## The model can whisper. A prompt rarely gets it out.
 
 <img src="assets/weights_beat_prompt.svg" width="100%" alt="Two grids of 40 squares, one square for each sentence. With a prompt, 4 of 40 sentences are whispered with the right words. Written into the weights, 27 of 40.">
 
-Same 40 sentences, first try only. Anger wins too: **28 with the edit, 20 with the prompt.**
+Same 40 sentences, first try only. Anger: **28 with the edit, 20 with the prompt.** In the [first run](https://gedanken.tech/blog/voice-built-by-hand/), with other settings, it was 32 against 19, and a random patch of the same size gave 0 of 40.
 
-## It learned from English. Now it sounds native in Hindi.
+## It learned from English. The accent carries into Hindi.
 
 Hindi is not on the model's language list. The Indian patch was trained on **English speech only**, from two Hindi speakers. Then I gave it Hindi text:
 
 **Hear it:** [original model](https://cdn.jsdelivr.net/gh/Sudarsh3301/voice-patches@main/demo/hindi_original.wav) · [with the 4 KB patch](https://cdn.jsdelivr.net/gh/Sudarsh3301/voice-patches@main/demo/hindi_indian.wav)
 
-I rated 12 clips blind. The patch sounded like native Hindi in **4 of 4** clips. The original model did in **1 of 4**.
+I rated 12 clips blind. The patch sounded like native Hindi in **4 of 4** clips. The original model did in **1 of 4**. A small test with one listener.
 
-## 17× more speech from the same GPU
+## 7× faster on the same GPU
 
-| On a 6 GB RTX 3050 | Time to make 1 second of speech | |
-|---|---|---|
-| Original library, 1 voice | 5.0 s | |
-| This repo, 1 voice | 0.7 s | **7× faster** |
-| **This repo, 4 voices at once** | **0.3 s** | **17× faster** |
+| Work for 1 second of speech, 6 GB RTX 3050 | Original library | This repo | |
+|---|---|---|---|
+| 1 voice | 5.7 s | 0.7 s | **8× faster** |
+| **4 voices at once** | 2.1 s | **0.3 s** | **7× faster** |
 
-The GPU was only 36% busy, because it waited for Python. [`fast.py`](fast.py) records the whole step once, and the GPU replays it alone. Every 67 ms, four voices each get 80 ms of new sound: faster than real time.
+The GPU was only 36% busy, because it waited for Python. [`fast.py`](fast.py) records the whole step once, and the GPU replays it alone. With four voices, each one runs at 1.2× real time. [`faster-qwen3-tts`](https://github.com/andimarafioti/faster-qwen3-tts) uses the same CUDA graph idea. This version puts a different specialist in each seat of the batch.
+
+There is no streaming yet: a caller hears a sentence when all of it is ready.
 
 ## What this means for a voice agent
 
 - **Every customer, region and brand gets its own voice.** Each one is a 4 KB file, and one gigabyte holds over 200,000 of them.
-- **One loaded model serves them all.** Four different specialists talk at the same time. To change a voice takes 0.5 ms.
+- **One loaded model serves them all.** Four different specialists talk at the same time. To change a voice takes about 1 ms.
 - **It runs on small hardware.** Four agents talk faster than real time on a gaming GPU, not on a server.
 
 ## The library
 
-| Specialist | File | Sentences said right |
-|---|---|---|
-| Whisper | [`whisper`](patches/whisper.safetensors) | 39 of 40 |
-| Angry | [`angry`](patches/angry.safetensors) | 37 of 40 |
-| Sarcastic | [`sarcastic`](patches/sarcastic.safetensors) | 38 of 40 |
-| Indian man | [`indian`](patches/indian.safetensors) | 38 of 40 |
-| Arabic man | [`arabic`](patches/arabic.safetensors) | 36 of 40 |
-| Spanish woman | [`spanish`](patches/spanish.safetensors) | 35 of 40 |
-| *The original model* | | *38 of 40* |
+| Specialist | File | Character heard | Sentences said right |
+|---|---|---|---|
+| Whisper | [`whisper`](patches/whisper.safetensors) | 27 of 40 | 39 of 40 |
+| Angry | [`angry`](patches/angry.safetensors) | 29 of 40 | 37 of 40 |
+| Sarcastic | [`sarcastic`](patches/sarcastic.safetensors) | by ear only | 38 of 40 |
+| Indian man | [`indian`](patches/indian.safetensors) | 29 of 40 | 38 of 40 |
+| Arabic man | [`arabic`](patches/arabic.safetensors) | not scored | 36 of 40 |
+| Spanish woman | [`spanish`](patches/spanish.safetensors) | not scored | 35 of 40 |
+| *The original model* | | | *38 of 40* |
 
-A sentence passes with at most 1 wrong word. An accent model heard the Indian man as Indian in **29 of 40** clips, and the original voice in **0 of 40**.
+Software judges score the character, first takes only. A sentence passes with at most 1 wrong word. The accent model heard the original voice as Indian in **0 of 40** clips. It has no answer for Arabic or Spanish.
 
 ## Run four specialists at once
+
+You need an NVIDIA GPU with 6 GB. The first run downloads the model, about 4.5 GB.
 
 ```bash
 pip install -r requirements.txt
@@ -69,7 +74,14 @@ python speak.py --language Auto indian="आपका रिफंड मंज�
 
 ## Make your own specialist
 
-Put clips in a folder with a `metadata.csv`, one `file.wav|The exact words` line for each clip. I used 320 short clips for each person.
+**A mood,** from a prompt:
+
+```bash
+python make_mood.py my_whisper "Whisper very quietly, as if telling a secret."
+python speak.py my_whisper="I can keep a secret."
+```
+
+**A person,** from recordings. Put clips in a folder with a `metadata.csv`, one `file.wav|The exact words` line for each clip. I used 320 short clips for each person.
 
 ```bash
 python train.py my_voice recordings/

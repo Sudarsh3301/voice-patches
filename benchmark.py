@@ -1,4 +1,4 @@
-"""Speed: the original Qwen library, one caller after another, against this repo with 1 and 4 callers in a batch.
+"""Speed: the original Qwen library against this repo, each with 1 and with 4 callers in a batch.
 
     python benchmark.py
 """
@@ -40,11 +40,14 @@ if __name__ == "__main__":
 
     change = [timed(lambda: desk.seat(1, VOICES[1 + i % 3]))[0] * 1000 for i in range(60)]
     print(f"change one voice, file to GPU: {statistics.median(change):.2f} ms", flush=True)
-    base, live = speed(1, 4)
-    print(f"original library, 1 caller:  {base:.2f} s of work for 1 s of speech, {live:.1f} x live speed", flush=True)
+    base = {}
+    for n in args.callers:
+        base[n], live = speed(n, max(4, 2 * n))
+        print(f"original library, {n} callers: {base[n]:.2f} s of work for 1 s of speech, each caller at {live:.1f} x live speed",
+              flush=True)
     speed_up(desk.model)
     for n in args.callers:
         c, live = speed(n, max(16, 2 * n))
-        print(f"this repo, {n} callers: {c:.2f} s of work for 1 s of speech, {base / c:.0f} times faster, "
-              f"each caller at {live:.1f} x live speed", flush=True)
+        print(f"this repo, {n} callers: {c:.2f} s of work for 1 s of speech, {base[n] / c:.1f} times faster "
+              f"than the original with {n}, each caller at {live:.1f} x live speed", flush=True)
     print(f"GPU memory {torch.cuda.max_memory_allocated() / 1e9:.1f} GB")

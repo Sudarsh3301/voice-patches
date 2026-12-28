@@ -96,7 +96,11 @@ if __name__ == "__main__":
     a.add_argument("--batch", type=int, default=4)
     a.add_argument("--lr", type=float, default=0.005)
     a.add_argument("--model", default=MODEL)
+    a.add_argument("--overwrite", action="store_true", help="replace a patch that has the same name")
     args = a.parse_args()
+    path = HERE / "patches" / f"{args.name}.safetensors"
+    if path.exists() and not args.overwrite:
+        a.error(f"{path} exists. Use another name, or --overwrite")
     rows = read(args.recordings)
     random.Random(1).shuffle(rows)
     t = Trainer(load_model(args.model, fast=False))
@@ -122,6 +126,5 @@ if __name__ == "__main__":
         opt.zero_grad(set_to_none=True)
         if step % 39 == 0 or step == args.steps:
             print(f"step {step}: held-out error {check(shift):.3f}, {time.time() - start:.0f} s", flush=True)
-    path = HERE / "patches" / f"{args.name}.safetensors"
     save_file({"voice_row.shift": shift.detach().half().cpu()}, str(path), metadata={"model": MODEL, "base": BASE})
     print(f"{path}  {path.stat().st_size} bytes")

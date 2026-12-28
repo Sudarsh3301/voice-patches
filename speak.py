@@ -43,9 +43,10 @@ class Desk:
     def __init__(self, model):
         self.model = model
         self.rows = model.model.talker.get_input_embeddings().weight
-        self.ids = dict(model.model.config.talker_config.spk_id)
+        config = model.model.config.talker_config
+        self.ids = dict(config.spk_id)
         self.base = self.rows[self.ids[BASE]].float().clone()
-        self.slots = list(self.ids)
+        self.slots = [s for s in self.ids if not config.spk_is_dialect[s]]  # with Auto, a dialect speaker changes the language
         self.mood = torch.zeros(len(self.slots), 1, self.rows.shape[1], dtype=self.rows.dtype, device=self.rows.device)
         model.model.talker.model.layers[15].mlp.down_proj.register_forward_hook(lambda _, x, y: y + self.mood[:len(y)])
 
@@ -58,15 +59,15 @@ class Desk:
         self.rows[self.ids[self.slots[slot]]] = self.base + patch.get("voice_row.shift", torch.zeros(1)).to(self.base)
         self.mood[slot] = patch.get("layer_15.bias", torch.zeros(1)).to(self.mood)
 
-    def say(self, jobs, seed=0, max_new_tokens=300, language="English"):
-        """jobs = [(voice, text), ...] in one batch. Returns (list of audio arrays, sample rate)."""
+    def say(self, jobs, seed=0, max_new_tokens=300, language="English", instruct=None):
+        """jobs = [(voice, text), ...] in one batch. instruct = one prompt for each job. Returns (list of audio arrays, sample rate)."""
         if len(jobs) > len(self.slots):
             raise ValueError(f"at most {len(self.slots)} agents in one batch")
         for slot, (voice, _) in enumerate(jobs):
             self.seat(slot, voice)
         torch.manual_seed(seed)
         return self.model.generate_custom_voice(text=[t for _, t in jobs], language=language,
-                                                speaker=self.slots[:len(jobs)], max_new_tokens=max_new_tokens)
+                                                speaker=self.slots[:len(jobs)], instruct=instruct, max_new_tokens=max_new_tokens)
 
 
 if __name__ == "__main__":
